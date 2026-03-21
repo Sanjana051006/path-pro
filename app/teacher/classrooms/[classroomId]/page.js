@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
 import { toast } from 'sonner'
 import {
@@ -8,6 +8,8 @@ import {
   ArrowRight,
   BookOpen,
   ChartColumn,
+  ClipboardCheck,
+  Crown,
   Layers3,
   Mail,
   Plus,
@@ -27,7 +29,7 @@ export default function TeacherClassroomDetailPage() {
   const [detail, setDetail] = useState(null)
   const [subjectId, setSubjectId] = useState('')
 
-  const loadDetail = async () => {
+  const loadDetail = useCallback(async () => {
     try {
       const response = await fetch(`/api/teacher/classrooms/${params.classroomId}`)
       const data = await response.json()
@@ -46,11 +48,11 @@ export default function TeacherClassroomDetailPage() {
     } finally {
       setLoading(false)
     }
-  }
+  }, [params.classroomId, router, subjectId])
 
   useEffect(() => {
     loadDetail()
-  }, [params.classroomId, router])
+  }, [loadDetail])
 
   const unassignedSubjects = useMemo(() => {
     if (!detail) return []
@@ -142,7 +144,7 @@ export default function TeacherClassroomDetailPage() {
               </p>
             </div>
 
-            <div className="grid gap-3 sm:grid-cols-2">
+            <div className="grid gap-3 sm:grid-cols-3">
               <Button
                 variant="outline"
                 className="h-11 border-white/10 bg-white/5"
@@ -157,6 +159,14 @@ export default function TeacherClassroomDetailPage() {
               >
                 <ChartColumn className="mr-2 h-4 w-4" />
                 Open Analytics
+              </Button>
+              <Button
+                variant="outline"
+                className="h-11 border-white/10 bg-white/5"
+                onClick={() => router.push(`/teacher/classrooms/${params.classroomId}/assessments`)}
+              >
+                <ClipboardCheck className="mr-2 h-4 w-4" />
+                Assessments
               </Button>
             </div>
           </div>
@@ -326,6 +336,17 @@ export default function TeacherClassroomDetailPage() {
                 </span>
                 <ArrowRight className="h-4 w-4" />
               </Button>
+              <Button
+                variant="outline"
+                className="h-11 w-full justify-between border-white/10 bg-white/[0.04]"
+                onClick={() => router.push(`/teacher/classrooms/${params.classroomId}/assessments`)}
+              >
+                <span className="flex items-center gap-2">
+                  <ClipboardCheck className="h-4 w-4 text-primary" />
+                  Assessment Center
+                </span>
+                <ArrowRight className="h-4 w-4" />
+              </Button>
             </CardContent>
           </Card>
 
@@ -343,8 +364,16 @@ export default function TeacherClassroomDetailPage() {
                 recentMembers.map((member) => (
                   <div key={member.id} className="flex items-center justify-between rounded-2xl border border-white/10 bg-white/[0.04] px-4 py-3">
                     <div className="min-w-0">
-                      <div className="truncate font-medium text-foreground">
-                        {member.profile?.full_name || member.profile?.username || 'Student'}
+                      <div className="flex items-center gap-2">
+                        <div className="truncate font-medium text-foreground">
+                          {member.profile?.full_name || member.profile?.username || 'Student'}
+                        </div>
+                        {member.isActiveBadgeHolder && (
+                          <div className="rounded-full border border-amber-400/20 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-amber-200">
+                            <Crown className="mr-1 inline h-3 w-3" />
+                            Star
+                          </div>
+                        )}
                       </div>
                       <div className="truncate text-sm text-muted-foreground">
                         {member.profile?.education_level || 'Education level not set'}
