@@ -1,4 +1,4 @@
-name: CI/CD Pipeline
+name: CI/CD PipelinE
 
 on:
   pull_request:
